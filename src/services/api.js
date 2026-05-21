@@ -48,13 +48,17 @@ api.interceptors.response.use(
       const { status, data } = error.response;
 
       // Handle different error status codes
+      const isAuthEndpoint = error.config.url && (error.config.url.includes('/auth/login') || error.config.url.includes('/auth/register'));
+
       switch (status) {
         case 401:
-          // Unauthorized - clear token and redirect to login
-          localStorage.removeItem('authToken');
-          localStorage.removeItem('userRole');
-          window.location.href = '/';
-          alert('Session expired. Please login again.');
+          if (!isAuthEndpoint) {
+            // Unauthorized - clear token and redirect to login
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userRole');
+            window.location.href = '/';
+            alert('Session expired. Please login again.');
+          }
           break;
 
         case 403:
